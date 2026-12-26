@@ -16,7 +16,8 @@ def update_location():
 @app.route('/get-location', methods=['GET,POST'])
 def get_location():
     return jsonify(latest_location), 200
-@app.route('/')
+    
+@app.route('/', methods=['GET,POST'])
 def index():
      return render_template('index.html')
 
