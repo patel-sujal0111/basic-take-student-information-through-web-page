@@ -13,7 +13,7 @@ def update_location():
         return jsonify({"status": "success"}), 200
     return jsonify({"status": "error"}), 400
 
-@app.route('/get-location', methods=['GET'])
+@app.route('/get-location', methods=['GET,POST'])
 def get_location():
     return jsonify(latest_location), 200
 @app.route('/')
