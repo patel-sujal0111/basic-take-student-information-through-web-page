@@ -1,23 +1,48 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>    <meta charset="UTF-8">
+<head>
+    <meta charset="UTF-8">
     <title>Live Location</title>
 </head>
 <body>
     <h1>Live Location Tracker</h1>
     <div id="location">Loading...</div>
+
     <script>
-        async function fetchLocation() {
-            try {
-                const response = await fetch('/get-location');
-                const data = await response.json();
-                document.getElementById('location').innerText = JSON.stringify(data);
-            } catch (error) {
-                console.error('Error fetching location:', error);
-            }
+    async function fetchLocation() {
+        try {
+            const response = await fetch('/get-location');
+            const data = await response.json();
+            document.getElementById('location').innerText = JSON.stringify(data);
+        } catch (error) {
+            console.error('Error fetching location:', error);
         }
-        setInterval(fetchLocation, 2000);
-        fetchLocation();
+    }
+
+    function sendLocation(position) {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+        
+        fetch('/update-location', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ latitude: lat, longitude: lon })
+        })
+        .then(response => response.json())
+        .then(data => console.log('Location updated:', data))
+        .catch(error => console.error('Error updating location:', error));
+    }
+
+    if (navigator.geolocation) {
+        navigator.geolocation.watchPosition(sendLocation, (err) => {
+            console.error('Geolocation error:', err);
+        }, { enableHighAccuracy: true });
+    }
+
+    setInterval(fetchLocation, 2000);
+    fetchLocation();
     </script>
 </body>
 </html>
